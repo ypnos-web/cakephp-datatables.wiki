@@ -1,5 +1,7 @@
 In the [Quick Start](Quick-Start) example the table is completely populated by DataTables. What if we already have a table and want to merely enhance it?
 
+## Table with server-side processing
+
 Here is an example:
 ```html
 <table id="<?=$tableid?>" class="table table-striped table-hover linktable dataTable">
@@ -54,4 +56,10 @@ $this->DataTables->init([
 echo $this->Html->scriptBlock($this->DataTables->draw("#$tableid"));
 ```
 
-In the case that initial data is already present in the table, we remove the `data` and `deferLoading` options. We can also go further and remove all other options, but add `'serverSide' => false`. This would lead to dataTable operate only on the client-side.
+## Static DataTables
+
+In the case that initial data is already present in the table, we remove the `data` and `deferLoading` options, but for any sorting/search etc. operations, DataTables would still query the server.
+
+However, we can also go further and remove all other options, but add `'serverSide' => false`.
+This lets DataTables operate only on the client-side, working the data that was initially provided.
+It can be useful for tables that only show a small amount of data. It would still give all the sorting, searching etc. functionality.
