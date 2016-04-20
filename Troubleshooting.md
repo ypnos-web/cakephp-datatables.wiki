@@ -36,7 +36,7 @@ In general, DataTables ignores missing data and just renders an empty cell. Howe
 A simple solution is to use the `dt.render.optional` renderer included in the plugin. It looks like this:
 
 ```javascript
-function renderOptional(data, type, full, meta)
+dt.render.optional = function (data, type, full, meta)
 {
     if (type != 'display')
         return data;
