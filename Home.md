@@ -10,3 +10,5 @@ Welcome to the wiki which is used for documenting the cakephp-datatables plugin.
 ### Backend
 1. Delegating search and ordering to the model layer (needed for more complicated data sources)
 2. Performance optimizations
+
+### [Troubleshooting](Troubleshooting)
