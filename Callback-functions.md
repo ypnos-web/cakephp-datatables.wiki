@@ -48,7 +48,7 @@ In this scenario, `$.fn.dataTable.render.number()` is a function that returns a 
 
 ### Function with additional arguments
 
-When writing your own renderers, you might want to keep it simple and just have a signature like this:
+When writing your own renderers, you might want to keep it simple and instead of a closure just have a signature like this:
 ```php
 dt.render.shorten = function (data, type, full, meta, limit) { … }
 ```
@@ -63,7 +63,7 @@ columns => [
     ],
     …
 ```
-As you can see, we have an optional second argument to `callback()` which must be an array of any arguments to be appended when calling the renderer. Here it is the number 50, but as arguments are JSON-encoded, you could as well also pass a nested array that contains all kinds of knowledge that your javascript code needs for rendering.
+As you can see, we have an optional second argument to `callback()` which must be an array of any arguments to be appended when calling the renderer. Here it is the sole number 50, which maps to our argument `limit` in the above signature of `dt.render.shorten()`. As arguments are JSON-encoded, you could as well also pass a nested array that contains all kinds of knowledge that your javascript code needs for rendering.
 
 ## Included callback functions
 
