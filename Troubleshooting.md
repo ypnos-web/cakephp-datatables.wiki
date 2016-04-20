@@ -33,7 +33,7 @@ From a bug report:
 
 In general, DataTables ignores missing data and just renders an empty cell. However, for security reasons (escaping) our plugin by default uses the `$.fn.dataTable.render.text` renderer, which is not as forgiving.
 
-A simple solution is to use the `dt.render.optional` renderer included in the plugin. It looks like this:
+A simple solution may be a `dt.render.optional` renderer like this:
 
 ```javascript
 dt.render.optional = function (data, type, full, meta)
