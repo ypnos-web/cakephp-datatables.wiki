@@ -41,18 +41,18 @@ For example in your AppController:
 Include jQuery and jQuery DataTables scripts first and then the dataTables logic:
 
 ```php
-$this->Html->script([
+echo $this->Html->script([
 	'*PATH*/jquery.min.js',
 	'*PATH*/jquery.dataTables.min.js',
 	'*PATH*/dataTables.bootstrap.min.js', // optional
 	'DataTables.cakephp.dataTables.js',
-], ['block' => true]);
+]);
 ```
 
 Include dataTables css:
 
 ```php
-$this->Html->css('*PATH*/dataTables.bootstrap.css', ['block' => true]);
+echo $this->Html->css('*PATH*/dataTables.bootstrap.css');
 ```
 
 If you don't use Bootstrap, see the DataTables documentation for which files to include instead. For FontAwesome, you might also want to have a look at [this](https://www.datatables.net/blog/2014-06-06).
@@ -116,8 +116,8 @@ $options = [
 		],
 	],
 	'order' => [3, 'asc'], // order by username
-]);
-echo $this->DataTables->table('users-table', $options, ['class' => 'table table-striped']
+];
+echo $this->DataTables->table('users-table', $options, ['class' => 'table table-striped']);
 ```
 
 We could also not provide the initial data which would lead to dataTables using AJAX from the beginning. In this case, we would also omit the `deferLoading` option.
