@@ -21,7 +21,7 @@ In this case we have a `<thead>` element for our table heading, but let DataTabl
 Now we can initialize DataTables, and other than in the previous example, we do not need to provide column titles:
 
 ```php
-$this->DataTables->init([
+$options = [
 	'ajax' => [
 		'url' => $this->Url->build() // current controller, action, params
 	],
@@ -52,8 +52,8 @@ $this->DataTables->init([
 		],
 	],
 	'order' => [3, 'asc'], // order by username
-]);
-echo $this->Html->scriptBlock($this->DataTables->draw("#$tableid"));
+];
+echo $this->Html->scriptBlock($this->DataTables->draw("#$tableid", $options));
 ```
 
 ## Static DataTables
