@@ -18,7 +18,36 @@ Here is an example:
 
 In this case we have a `<thead>` element for our table heading, but let DataTables only create the data rows. We could also have a `<tbody>` element which includes data. DataTables can work with that, however note that with server-side processing, DataTables will always completely replace the content.
 
-Now we can initialize DataTables, and other than in the previous example, we do not need to provide column titles:
+Now we can initialize DataTables, and other than in the previous example, we do not need to provide column titles. In the controller:
+
+```php
+$columns = [
+	[
+		'field' => 'Users.id',
+		'data' => 'id',
+		'visible' => false,
+		'searchable' => false,
+	],
+	[
+		'field' => 'Users.firstname',
+		'data' => 'firstname'
+	],
+	[
+		'field' => 'Users.lastname',
+		'data' => 'lastname'
+	],
+	[
+		'field' => 'Users.username',
+		'data' => 'username',
+	],
+	[
+		'field' => 'Departments.name',
+		'data' => 'department.name'
+	],
+];
+```
+
+In the view:
 
 ```php
 $options = [
@@ -27,30 +56,7 @@ $options = [
 	],
 	'data' => $data,
 	'deferLoading' => $data->count(), // https://datatables.net/reference/option/deferLoading
-	'columns' => [
-		[
-			'name' => 'Users.id',
-			'data' => 'id',
-			'visible' => false,
-			'searchable' => false,
-		],
-		[
-			'name' => 'Users.firstname',
-			'data' => 'firstname'
-		],
-		[
-			'name' => 'Users.lastname',
-			'data' => 'lastname'
-		],
-		[
-			'name' => 'Users.username',
-			'data' => 'username',
-		],
-		[
-			'name' => 'Departments.name',
-			'data' => 'department.name'
-		],
-	],
+	'columns' => $columns // set by the controller as a view variable
 	'order' => [3, 'asc'], // order by username
 ];
 echo $this->Html->scriptBlock($this->DataTables->draw("#$tableid", $options));
