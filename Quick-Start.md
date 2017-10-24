@@ -88,30 +88,25 @@ $options = [
 	'deferLoading' => $data->count(), // https://datatables.net/reference/option/deferLoading
 	'columns' => [
 		[
-			'name' => 'Users.id',
 			'data' => 'id',
 			'visible' => false,
 			'searchable' => false,
 		],
 		[
 			'title' => __('First Name'),
-			'name' => 'Users.firstname',
 			'data' => 'firstname'
 		],
 		[
 			'title' => __('Last Name'),
-			'name' => 'Users.lastname',
 			'data' => 'lastname'
 		],
 		[
 			'title' => __('Login name'),
-			'name' => 'Users.username',
 			'data' => 'username',
 			'className' => 'text-primary',
 		],
 		[
 			'title' => __('Department'),
-			'name' => 'Departments.name',
 			'data' => 'department.name'
 		],
 	],
@@ -125,19 +120,18 @@ We could also not provide the initial data which would lead to dataTables using 
 Some notes on `$dtOptions` (second argument):
 
 1. The array consists of options to DataTables as per the [DataTables options reference](https://datatables.net/reference/option/).
-2. All columns need `name` defined so that DataTables can read the correct variable from `$data` (which is provided in JSON format). The identifiers in `name` therefore correspond to how the data is accessible from the view variable.
-3. All columns need `data` defined so that DataTable AJAX requests for searching and ordering are understood by the model. The identifiers in `data` therefore correspond to the ORM table columns.
+2. All columns need `data` defined so that DataTables can read the correct variable from `$data` (which is provided in JSON format). The identifiers in `data` therefore correspond to how the data is accessible from the view variable.
 4. All columns need `title` defined if you do not provide a table heading in the HTML.
 5. You can determine which columns should be searchable, orderable or even visible. An invisible column can be helpful for custom javascript callbacks which are discussed below.
 6. Some options are default in the plugin, e.g. `serverSide = true`, which you can overwrite if needed.
 
 In the `$htmlOptions` we provided Bootstrap CSS classes. The class `dataTable` is always added.
 
-### Process DataTables AJAX requests
+### Process DataTables AJAX requests (no filtering, searching yet!)
 
-As mentioned earlier, in the default configuration and above example, DataTables will serve the initially provided data first, but let the server process any new requests (e.g. sorting, filtering, pagination or scrolling using [Scroller](https://datatables.net/extensions/scroller/)).
+As mentioned earlier, in the default configuration and above example, DataTables will serve the initially provided data first, but let the server process any new requests (e.g. pagination or scrolling using [Scroller](https://datatables.net/extensions/scroller/)).
 
-To make this work, we can replace our regular find operation with the wrapper provided by the plugin:
+For this, in the controller, we replace our regular find operation with the wrapper provided by the plugin:
 
 ```php
 $data = $this->DataTables->find('Users', 'all', [
@@ -153,3 +147,65 @@ Again some notes on this example:
 1. The DataTables component provides a `find()` function that processes any parameters in the requests initiated by DataTables. It is a drop-in replacement for calling the table's finder directly. There is no need to differentiate between regular and JSON requests in the controller.
 2. We provide a default order argument that needs to match the order argument in the template. Otherwise DataTables will indicate a wrong ordering to the user. This is related to our use of the `deferLoading` option. If you have any other custom settings for the initial data display, it is typically easier to not use `deferLoading`.
 3. DataTables performs JSON requests and CakePHP's JSON view uses the `_serialize` view variable to determine which view variables to send back. The DataTables plugin sets a bunch of these, so it is crucial to _append_ the data variable here. If your view variable is not called 'data', set [DataTables `ajax.dataSrc` option](https://datatables.net/reference/option/ajax).
+
+### Enable dynamic filters and ordering
+
+For columns that are defined as searchable or orderable, DataTables can offer search (i.e. filter) and ordering functionality to the user, respectively.  To make this work, the DataTables component needs to know the column definitions, including the table fields that correspond to columns. We start by defining all columns in the controller (not the view, as before):
+
+```php
+$columns = [
+	[
+		'field' => 'Users.id',
+		'data' => 'id',
+		'visible' => false,
+		'searchable' => false,
+	],
+	[
+		'title' => __('First Name'),
+		'field' => 'Users.firstname',
+		'data' => 'firstname'
+	],
+	[
+		'title' => __('Last Name'),
+		'field' => 'Users.lastname',
+		'data' => 'lastname'
+	],
+	[
+		'title' => __('Login name'),
+		'field' => 'Users.username',
+		'data' => 'username',
+		'className' => 'text-primary',
+	],
+	[
+		'title' => __('Department'),
+		'field' => 'Departments.name',
+		'data' => 'department.name'
+	],
+];
+
+$data = $this->DataTables->find('Users', 'all', [
+	'contain' => ['Departments'],
+	'order' => ['username' => 'asc']
+], $columns);
+
+$this->set('columns', $columns);
+$this->set('data', $data);
+$this->set('_serialize', array_merge($this->viewVars['_serialize'], ['data']));
+```
+
+Now, in the view, we use the view variable to pass on the same column definitions to the DataTables helper:
+
+```php
+$options = [
+	'ajax' => [
+		'url' => $this->Url->build() // current controller, action, params
+	],
+	'data' => $data,
+	'deferLoading' => $data->count(), // https://datatables.net/reference/option/deferLoading
+	'columns' => $columns,
+	'order' => [3, 'asc'], // order by username
+];
+echo $this->DataTables->table('users-table', $options, ['class' => 'table table-striped']);
+```
+
+A drawback of this method is that styling options find their place in the controller, but would be better suited to stay in the view. You can alternatively extend the column definitions in the view. On the controller side, only the field names and, if applicable, searchable and orderable switches are needed (they are true by default).
