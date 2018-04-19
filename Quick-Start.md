@@ -8,7 +8,7 @@ Use composer to install this plugin.
 Add the following repository and requirement to your composer.json:
 
     "require": {
-        "ypnos-web/cakephp-datatables": "dev-master"
+        "ypnos-web/cakephp-datatables": "^3.0"
     }
 
 
