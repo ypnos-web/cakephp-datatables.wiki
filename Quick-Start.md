@@ -12,7 +12,11 @@ Add the following repository and requirement to your composer.json:
     }
 
 
-Load plugin in ***app/bootstrap.php***:
+Load plugin. Starting with CakePHP 3.7, add to your `Application::bootstrap()`:
+
+    $this->addPlugin('DataTables');
+
+In CakePHP 3.6, instead add to `app/bootstrap.php`:
     
     Plugin::load('DataTables', ['bootstrap' => false, 'routes' => false]);
 
